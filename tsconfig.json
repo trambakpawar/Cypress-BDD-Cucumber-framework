@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM"],
+
+    "types": [
+      "cypress",
+      "node"
+    ],
+
+    "strict": true,
+    "esModuleInterop": true,
+
+    "module": "Node16",
+    "moduleResolution": "Node16",
+
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+
+    "noEmit": true
+  },
+
+  "include": [
+    "cypress/**/*.ts",
+    "config/**/*.ts",
+    "cypress.config.ts"
+  ]
+}

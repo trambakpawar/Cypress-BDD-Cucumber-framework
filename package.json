@@ -1,0 +1,29 @@
+{
+  "name": "cypress-cucumber-typescript-framework",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Enterprise Cypress Cucumber BDD TypeScript Framework",
+  "scripts": {
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+
+    "cy:dev": "cypress run --env environment=dev",
+    "cy:qa": "cypress run --env environment=qa",
+    "cy:sit": "cypress run --env environment=sit",
+    "cy:uat": "cypress run --env environment=uat",
+
+    "cy:dev:open": "cypress open --env environment=dev",
+    "cy:qa:open": "cypress open --env environment=qa",
+    "cy:sit:open": "cypress open --env environment=sit",
+    "cy:uat:open": "cypress open --env environment=uat",
+
+    "cy:smoke": "cypress run --env environment=qa,tags=@smoke",
+    "cy:regression": "cypress run --env environment=qa,tags=@regression",
+
+    "lint": "eslint .",
+    "format": "prettier --write ."
+  },
+  "cypress-cucumber-preprocessor": {
+    "filterSpecs": true
+  }
+}

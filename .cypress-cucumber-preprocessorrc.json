@@ -1,0 +1,10 @@
+{
+  "stepDefinitions": [
+    "cypress/e2e/step-definitions/**/*.ts"
+  ],
+  "filterSpecs": true,
+  "json": {
+    "enabled": true,
+    "output": "reports/cucumber-report.json"
+  }
+}

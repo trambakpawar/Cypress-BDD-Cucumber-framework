@@ -1,0 +1,62 @@
+
+name: Scheduled Cypress Regression
+
+on:
+  schedule:
+    - cron: '0 18 * * 1-5'
+
+  workflow_dispatch:
+
+jobs:
+  regression-tests:
+
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+
+      matrix:
+        environment:
+          - qa
+          - sit
+          - uat
+
+    env:
+      QA_USERNAME: ${{ secrets.QA_USERNAME }}
+      QA_PASSWORD: ${{ secrets.QA_PASSWORD }}
+
+      SIT_USERNAME: ${{ secrets.SIT_USERNAME }}
+      SIT_PASSWORD: ${{ secrets.SIT_PASSWORD }}
+
+      UAT_USERNAME: ${{ secrets.UAT_USERNAME }}
+      UAT_PASSWORD: ${{ secrets.UAT_PASSWORD }}
+
+    steps:
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Execute Regression Tests
+        run: |
+          npx cypress run --env environment=${{ matrix.environment }},tags=@regression
+
+      - name: Upload Execution Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-${{ matrix.environment }}
+          path: |
+            reports/
+            cypress/screenshots/
+            cypress/videos/
+          if-no-files-found: ignore
+          retention-days: 14

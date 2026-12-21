@@ -1,0 +1,5 @@
+{
+  "environment": "SIT",
+  "baseUrl": "https://sit.example.com",
+  "apiUrl": "https://sit-api.example.com"
+}

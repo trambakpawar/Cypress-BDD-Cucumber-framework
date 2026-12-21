@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+cypress/screenshots/
+cypress/videos/
+reports/*
+!reports/.gitkeep
+coverage/
+dist/
+.DS_Store
