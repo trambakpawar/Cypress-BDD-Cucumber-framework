@@ -198,6 +198,12 @@ npm run format:check
 
 All three commands should complete successfully.
 
+Before adding or changing framework code, also review the architecture:
+
+- [Framework architecture](./framework-architecture.md)
+- [Execution and CI strategy](./ci-cd.md)
+- [Test reporting](./reporting.md)
+
 ## 9. Run a test
 
 Confirm that the application is running and that its URL is correct. Then run:

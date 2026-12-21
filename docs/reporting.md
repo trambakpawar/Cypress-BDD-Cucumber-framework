@@ -68,3 +68,46 @@ Artifacts are available in the workflow run under **Artifacts**.
 Generated report files are excluded by `.gitignore`. Do not commit test
 screenshots or reports unless the team has an intentional repository policy for
 storing them.
+
+## Architecture and evidence flow
+
+```mermaid
+flowchart LR
+    A[Cypress Scenario] --> B[Cucumber Preprocessor]
+    B --> C[JSON Result]
+    A --> D[Failure Screenshot]
+    C --> E[HTML Generator]
+    E --> F[HTML Report]
+    C --> G[Local or CI Evidence]
+    D --> G
+    F --> G
+```
+
+- JSON is the machine-readable source for HTML generation.
+- Screenshots provide visual evidence for failed browser scenarios.
+- HTML provides human-readable scenario and step status.
+- Video is disabled because it increases runtime and artifact storage cost.
+
+## CI evidence strategy
+
+Both GitHub Actions workflows:
+
+1. Run Cypress and create Cucumber JSON.
+2. Generate an HTML report when JSON exists.
+3. Upload reports and screenshots even if tests fail.
+4. Retain uploaded artifacts for 14 days.
+
+When reports do not appear, verify that:
+
+- The test run wrote `reports/cucumber-report.json`.
+- The environment is listed in `.gitignore`.
+- The report generator found JSON input.
+- The workflow upload step still ran with `if: always()`.
+
+## Maintenance
+
+- Do not add generated reports to Git unless an intentional evidence policy
+  requires versioned baselines.
+- Retain only the evidence needed for diagnosis and audit.
+- Use stable scenario names and steps so report diffs remain useful.
+- Review HTML generator dependencies with the rest of the JavaScript toolchain.

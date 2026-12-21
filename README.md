@@ -22,19 +22,28 @@ It supports:
 
 1. [What is this framework?](#what-is-this-framework)
 2. [Tools used](#tools-used)
-3. [Before you start](#before-you-start)
-4. [Install Git and GitHub CLI](#install-git-and-github-cli)
-5. [Install the framework](#install-the-framework)
-6. [Configure an environment](#configure-an-environment)
-7. [Run the tests](#run-the-tests)
-8. [Run tests in Cypress UI](#run-tests-in-cypress-ui)
-9. [Understand the project folders](#understand-the-project-folders)
-10. [Add a test case](#add-a-test-case)
-11. [View test reports](#view-test-reports)
-12. [Check code quality](#check-code-quality)
-13. [Work with Git and GitHub](#work-with-git-and-github)
-14. [Use GitHub Actions](#use-github-actions)
-15. [Common problems](#common-problems)
+3. [Architecture overview](#architecture-overview)
+   - [High-level architecture](#high-level-architecture)
+   - [Low-level architecture](#low-level-architecture)
+   - [Architecture Decision Records](#architecture-decision-records-adrs)
+   - [Framework design](#framework-design)
+   - [Trade-off analysis](#trade-off-analysis)
+   - [Execution strategy](#execution-strategy)
+   - [Coding standards](#coding-standards)
+   - [Maintenance strategy](#maintenance-strategy)
+4. [Before you start](#before-you-start)
+5. [Install Git and GitHub CLI](#install-git-and-github-cli)
+6. [Install the framework](#install-the-framework)
+7. [Configure an environment](#configure-an-environment)
+8. [Run the tests](#run-the-tests)
+9. [Run tests in Cypress UI](#run-tests-in-cypress-ui)
+10. [Understand the project folders](#understand-the-project-folders)
+11. [Add a test case](#add-a-test-case)
+12. [View test reports](#view-test-reports)
+13. [Check code quality](#check-code-quality)
+14. [Work with Git and GitHub](#work-with-git-and-github)
+15. [Use GitHub Actions](#use-github-actions)
+16. [Common problems](#common-problems)
 
 ## What is this framework?
 
@@ -71,6 +80,282 @@ Then I should be redirected to the dashboard
 | ESLint            | Finds TypeScript code problems              |
 | Prettier          | Formats source files consistently           |
 | GitHub Actions    | Runs tests automatically in CI/CD           |
+
+## Architecture overview
+
+The framework is a layered test automation system: Gherkin describes behavior,
+Cucumber binds behavior to TypeScript, Cypress executes browser/API commands,
+and CI/CD publishes evidence and reports. Application configuration is isolated
+from test logic and credentials are supplied at runtime.
+
+### High-level architecture
+
+The primary runtime path is:
+
+```mermaid
+flowchart LR
+    A[Developer or CI] --> B[Cypress Runner]
+    B --> C[Preprocessor and Cucumber]
+    C --> D[Feature Files]
+    C --> E[Step Definitions]
+    E --> F[Page Objects and Utilities]
+    F --> G[Browser / UI]
+    F --> H[API / HTTP]
+    B --> I[Environment Config]
+    B --> J[Secrets and .env]
+    B --> K[Artifacts and HTML Reports]
+```
+
+### Low-level architecture
+
+The execution pipeline starts in `cypress.config.ts`, which loads the Cucumber
+preprocessor, esbuild bundler, environment JSON, and runtime credentials.
+Environment-specific values are exposed to tests through Cypress configuration.
+
+```mermaid
+sequenceDiagram
+    participant CLI as Cypress CLI / npm
+    participant CFG as cypress.config.ts
+    participant ENV as env.config.ts
+    participant CU as Cucumber Preprocessor
+    participant SD as Step Definitions
+    participant PO as Page Objects
+    participant APP as Target Application
+    participant REP as Report / Screenshots
+
+    CLI->>CFG: cypress run --env environment=qa
+    CFG->>ENV: getEnvironmentConfig("qa")
+    ENV-->>CFG: baseUrl and apiBaseUrl
+    CFG->>CFG: Load secrets and expose Cypress env
+    CFG->>CU: Discover and compile .feature specs
+    CU->>SD: Match Gherkin steps
+    SD->>PO: Invoke UI/API behavior
+    PO->>APP: Browser or cy.request command
+    APP-->>PO: DOM or HTTP response
+    PO-->>SD: Assertion result
+    SD-->>CU: Scenario result
+    CU->>REP: Cucumber JSON
+    CFG->>REP: Failure screenshots
+```
+
+Key responsibility boundaries:
+
+| Component        | Responsibility                                        | Must not own                                |
+| ---------------- | ----------------------------------------------------- | ------------------------------------------- |
+| Feature files    | Business behavior and acceptance criteria             | Cypress implementation details              |
+| Step definitions | Gherkin-to-code integration                           | Complex UI workflows or reusable API policy |
+| Page objects     | Page structure and reusable UI actions                | Environment and credential lookup           |
+| Utilities        | Cross-cutting API, environment, and assertion helpers | Scenario state                              |
+| Hooks            | Scenario lifecycle setup and cleanup                  | Product assertions                          |
+| Cypress config   | Runner, bundling, environment, retry, report settings | Test scenarios                              |
+| CI workflows     | Static checks, matrices, scheduling, artifacts        | Test implementation                         |
+
+### Architecture Decision Records (ADRs)
+
+ADRs record durable decisions and why they were selected. Existing behavior
+should be compared against these records before a structural change.
+
+| ID      | Decision                                                       | Status   | Context and consequence                                                                                             |
+| ------- | -------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------- |
+| ADR-001 | Use Cypress with Cucumber                                      | Accepted | Provides a browser/API runner with readable Gherkin. Cucumber introduces preprocessing and step-binding complexity. |
+| ADR-002 | Use TypeScript                                                 | Accepted | Adds compile-time safety and IDE support for Cypress, page objects, and configuration.                              |
+| ADR-003 | Use the Page Object Model                                      | Accepted | Centralizes selectors and screen actions. It is applied to UI flows, while API calls use typed utilities.           |
+| ADR-004 | Keep environments as JSON and secrets in environment variables | Accepted | Makes URLs explicit and prevents credentials from entering source control.                                          |
+| ADR-005 | Use `fail-fast: false` in CI matrices                          | Accepted | All environment results remain visible; a failure in one environment does not hide failures in others.              |
+| ADR-006 | Retry failed Cypress tests only in run mode                    | Accepted | Absorbs transient CI failures while keeping interactive runs immediate. Retries must not hide persistent defects.   |
+| ADR-007 | Generate Cucumber JSON and HTML reports                        | Accepted | JSON supports automation and HTML provides a human-readable result. Screenshots are retained for failures.          |
+
+#### ADR template
+
+For a future architectural change, add a dated entry to this section:
+
+```text
+ADR-NNN: <Decision title>
+Status: Proposed | Accepted | Superseded
+Context: <Problem, constraints, and forces>
+Decision: <What is changing and where>
+Consequences: <Benefits, costs, risks, and follow-up work>
+Alternatives: <Options considered and why they were rejected>
+```
+
+### Framework design
+
+**Core design principles**
+
+- Readable behavior: feature files define acceptance criteria rather than
+  implementation steps.
+- Separation of concerns: features, bindings, page objects, utilities,
+  configuration, and reporting have distinct owners.
+- Determinism: tests select one environment and use isolated browser state.
+- Reuse without coupling: shared steps call stable page or utility APIs.
+- Evidence by default: failures produce screenshots and JSON/HTML reports.
+- Runtime safety: secrets are not stored in JSON or committed files.
+
+**Data flow**
+
+1. The CLI or GitHub Actions supplies an environment name.
+2. `env.config.ts` validates it against `config/environments/*.json`.
+3. Cypress merges public URLs and runtime credentials into `Cypress.env`.
+4. Cucumber discovers the configured feature specifications.
+5. Step definitions bind Gherkin expressions to UI or API operations.
+6. Page objects and utilities execute commands and assertions.
+7. Cypress emits scenario results, while the report scripts render HTML.
+
+**State and isolation**
+
+- Cypress test isolation is enabled.
+- Browser state is created per test by default.
+- Shared setup belongs in support hooks or explicit given steps.
+- Generated reports and downloaded dependencies are not source artifacts.
+- Test data should be generated or fixture-based and cleaned up after use.
+
+### Trade-off analysis
+
+| Option or decision                               | Benefit                                                     | Cost or risk                                                   | Mitigation                                                                         |
+| ------------------------------------------------ | ----------------------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Cypress over another browser runner              | Fast setup, strong browser debugging, component/API support | Cypress browser and execution constraints                      | Keep helpers runner-agnostic where practical and validate CI in supported browsers |
+| Cucumber over plain Cypress specs                | Business-readable scenarios and reusable step language      | Extra transformation, ambiguous regexes, and maintenance       | Keep a single glossary and run specific steps before broad suites                  |
+| Page Objects over direct `cy.get()` calls        | Centralized selectors and UI behavior                       | Over-abstraction can mirror implementation instead of behavior | Use small page APIs and shared selectors                                           |
+| JSON environment files over remote configuration | Simple, reviewable, versioned URLs                          | Configuration can drift from deployed services                 | Validate reachability and document owner/refresh process                           |
+| Environment variables for secrets                | Avoids credentials in source control                        | Local setup and CI secret drift                                | Document variable names and fail fast with clear errors                            |
+| Full environment matrix in CI                    | Parallel coverage across DEV, QA, SIT, and UAT              | More runner minutes and external dependencies                  | Use smoke/regression tags to control scope                                         |
+| Cypress retries                                  | Reduces known transient failures                            | Can delay feedback or conceal real instability                 | Keep retries limited and track retry-only failures                                 |
+| Central HTML reporting                           | Easy human review and artifact upload                       | Generated report files can be large                            | Retain 14 days and exclude reports from commits                                    |
+
+### Execution strategy
+
+```mermaid
+flowchart LR
+    A[Local Feedback] --> B[Pull Request]
+    B --> C[Scheduled Regression]
+    C --> D[Artifacts]
+    D --> E[Review]
+    E -->|Fix and improve| A
+```
+
+**Local development**
+
+1. Run static checks before a browser or API suite.
+2. Open Cypress for debugging; use run mode for final verification.
+3. Run smoke coverage frequently and targeted feature specs while changing code.
+4. Run regression coverage against QA or a suitable stable environment before
+   raising a pull request.
+
+**Pull request execution**
+
+The [Cypress BDD workflow](./.github/workflows/cypress-bdd.yml) runs static checks
+and a four-environment matrix on pushes and pull requests. Pull-request gates
+should run at least type-check, lint, formatting, and a suitable smoke suite.
+
+**Scheduled execution**
+
+The [scheduled regression workflow](./.github/workflows/scheduled-regression.yml)
+runs QA, SIT, and UAT regression suites Monday through Friday at 18:00 UTC.
+Expand or reduce the matrix only through an explicit change reviewed against
+execution cost and environment stability.
+
+**Recommended command sequence**
+
+```bash
+npm run typecheck
+npm run lint
+npm run format:check
+npm run cy:smoke
+npm run cy:qa
+npm run report:html
+```
+
+**Failure handling**
+
+- `cypress.config.ts` retries run-mode failures twice.
+- `screenshotOnRunFailure` is enabled and screenshots are written to
+  `reports/screenshots`.
+- CI uploads reports and screenshots even when a test step fails.
+- Test owners review retry-only failures and remove flaky or state-dependent
+  behavior rather than increasing retries indefinitely.
+
+### Coding standards
+
+**Naming**
+
+- Use PascalCase for classes and kebab-case for feature file names.
+- Use descriptive camelCase names for methods and variables.
+- Name Gherkin scenarios as observable behavior, not test implementation.
+- Use one domain-focused StepDefinition file per area.
+
+**Files and dependencies**
+
+- Keep feature files under `cypress/e2e/features/`.
+- Keep cucumber bindings under `cypress/e2e/step-definitions/`.
+- Keep reusable UI code in `cypress/pages/`.
+- Keep cross-cutting helpers under `cypress/support/`.
+- Keep environment data in `config/environments/`.
+- Avoid importing test state across feature or step-definition files.
+- Use typed response interfaces for API assertions.
+
+**Assertions and waits**
+
+- Prefer Cypress retryable assertions (`should`) over fixed delays.
+- Assert application behavior or DOM/API state that proves the scenario.
+- Do not swallow `cy.request()` failures; use `failOnStatusCode` intentionally.
+- Use stable selectors such as `data-cy` or `data-testid`.
+
+**Secrets and data**
+
+- Never commit `.env`, passwords, tokens, cookies, or personal data.
+- Use repository secrets in CI and environment variables locally.
+- Keep fixtures non-sensitive and deterministic.
+- Redact credentials from logs and screenshots.
+
+**Style and quality gates**
+
+- Run Prettier on source files.
+- Run ESLint against Cypress and configuration TypeScript.
+- Run `tsc --noEmit` before committing.
+- Keep pull requests focused and include test evidence.
+
+### Maintenance strategy
+
+**Ownership**
+
+- Framework maintainers own runner dependencies, shared utilities, hooks,
+  configuration, and CI workflows.
+- Feature owners own scenarios, fixtures, page objects, and environment details
+  for their application area.
+- CI owners review matrix cost, secrets, retention, and runner availability.
+
+**Dependency updates**
+
+1. Update one dependency or a compatible toolchain group at a time.
+2. Run `npm ci`, type-check, lint, formatting, smoke tests, and regression tests.
+3. Confirm screenshots, Cucumber JSON, and HTML report output.
+4. Review Cypress, Cucumber preprocessor, esbuild, and TypeScript compatibility
+   together before a major upgrade.
+
+**Environment maintenance**
+
+- Review URLs and credentials when a release or DNS change occurs.
+- Rotate secrets through GitHub Actions; never echo secret values.
+- Remove obsolete environment entries and update workflows in the same change.
+- Check private-application network access for GitHub-hosted or self-hosted
+  runners.
+
+**Test maintenance**
+
+- Remove or quarantine tests that no longer map to supported behavior.
+- Replace brittle selectors and timing logic with stable selectors and retryable
+  assertions.
+- Split slow or unrelated scenarios when parallelization or failure isolation
+  becomes necessary.
+- Reassess retries and tags after repeated flaky or retry-only failures.
+
+**Reporting and retention**
+
+- Use JSON for machine-readable evidence and HTML for human review.
+- Retain CI artifacts for 14 days unless the repository adopts a different
+  evidence policy.
+- Archive intentional baselines and defects outside generated `reports/`.
+- Do not commit generated reports or screenshots.
 
 ## Before you start
 
