@@ -1,5 +1,5 @@
 {
   "environment": "DEV",
   "baseUrl": "https://dev.example.com",
-  "apiUrl": "https://dev-api.example.com"
+  "apiBaseUrl": "https://dev-api.example.com"
 }

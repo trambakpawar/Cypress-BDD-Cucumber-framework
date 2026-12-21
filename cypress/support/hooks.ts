@@ -1,15 +1,12 @@
-import './commands';
+import "./commands";
 
-import {
-  Before,
-  After
-} from '@badeball/cypress-cucumber-preprocessor';
+import { Before, After } from "@badeball/cypress-cucumber-preprocessor";
 
 Before(() => {
-  cy.log('Starting scenario execution');
-  cy.log(`Environment: ${Cypress.env('environment')}`);
+  cy.log("Starting scenario execution");
+  cy.log(`Environment: ${Cypress.expose("environment")}`);
 });
 
 After(() => {
-  cy.log('Scenario execution completed');
+  cy.log("Scenario execution completed");
 });

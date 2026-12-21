@@ -1,6 +1,5 @@
 export default class BasePage {
-
-  visit(path: string = '/') {
+  visit(path: string = "/") {
     cy.visit(path);
   }
 
@@ -17,6 +16,6 @@ export default class BasePage {
   }
 
   verifyVisible(selector: string) {
-    cy.get(selector).should('be.visible');
+    cy.get(selector).should("be.visible");
   }
 }

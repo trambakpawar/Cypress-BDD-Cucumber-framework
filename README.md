@@ -200,6 +200,14 @@ npx cypress run --env environment=qa --spec "cypress/e2e/features/api/**/*.featu
 npx cypress run --browser chrome --env environment=dev
 ```
 
+## Static Validation
+
+```bash
+npm run typecheck
+npm run lint
+npm run format:check
+```
+
 > [!NOTE]
 > Replace the environment URLs with the actual application endpoints before
 > executing tests.

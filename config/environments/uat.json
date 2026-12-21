@@ -1,5 +1,5 @@
 {
   "environment": "UAT",
   "baseUrl": "https://uat.example.com",
-  "apiUrl": "https://uat-api.example.com"
+  "apiBaseUrl": "https://uat-api.example.com"
 }

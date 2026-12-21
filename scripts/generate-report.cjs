@@ -1,7 +1,7 @@
 const reporter = require("multiple-cucumber-html-reporter");
 
 reporter.generate({
-  jsonDir: "reports/cucumber",
+  jsonDir: "reports",
   reportPath: "reports/html",
   reportName: "CypressBDD Cucumber Report",
   pageTitle: "CypressBDD Test Results",

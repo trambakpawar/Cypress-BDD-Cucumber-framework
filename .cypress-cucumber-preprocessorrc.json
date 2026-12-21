@@ -1,7 +1,5 @@
 {
-  "stepDefinitions": [
-    "cypress/e2e/step-definitions/**/*.ts"
-  ],
+  "stepDefinitions": ["cypress/e2e/step-definitions/**/*.ts"],
   "filterSpecs": true,
   "json": {
     "enabled": true,

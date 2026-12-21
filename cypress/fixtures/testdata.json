@@ -1,5 +1,13 @@
 {
   "user": {
     "username": "test.user@example.com"
+  },
+  "api": {
+    "usersEndpoint": "/users",
+    "invalidUserId": 999999
+  },
+  "timeouts": {
+    "short": 5000,
+    "medium": 10000
   }
 }

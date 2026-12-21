@@ -1,9 +1,7 @@
-import { faker } from "@faker-js/faker";
-
-export const testEnvironment = (): string => Cypress.expose("TEST_ENV");
+export const testEnvironment = (): string => Cypress.expose("environment");
 
 export const createTestUser = () => ({
-  name: faker.person.fullName(),
-  email: faker.internet.email(),
-  password: faker.internet.password(),
+  name: `Test User ${Date.now()}`,
+  email: `test-${Date.now()}@example.com`,
+  password: `Test-${Date.now()}!`,
 });

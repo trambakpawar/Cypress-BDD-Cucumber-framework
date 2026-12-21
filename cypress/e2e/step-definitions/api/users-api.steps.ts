@@ -1,14 +1,12 @@
 import { Then, When } from "@badeball/cypress-cucumber-preprocessor";
+import { ApiUtils } from "../../../support/utilities/api.utils";
 
 type UsersResponse = {
   users?: unknown[];
 };
 
 When("I request the users collection", () => {
-  cy.request<UsersResponse>({
-    method: "GET",
-    url: `${Cypress.expose("apiBaseUrl")}/users`,
-  }).as("usersResponse");
+  ApiUtils.get<UsersResponse>(ApiUtils.getUsersUrl()).as("usersResponse");
 });
 
 Then("the API response status should be {int}", (status: number) => {

@@ -3,10 +3,7 @@
     "target": "ES2020",
     "lib": ["ES2020", "DOM"],
 
-    "types": [
-      "cypress",
-      "node"
-    ],
+    "types": ["cypress", "node"],
 
     "strict": true,
     "esModuleInterop": true,
@@ -20,9 +17,5 @@
     "noEmit": true
   },
 
-  "include": [
-    "cypress/**/*.ts",
-    "config/**/*.ts",
-    "cypress.config.ts"
-  ]
+  "include": ["cypress/**/*.ts", "config/**/*.ts", "cypress.config.ts"]
 }
