@@ -9,6 +9,7 @@ Install:
 - **Node.js 20 or newer**
 - **npm**, included with Node.js
 - A browser supported by Cypress, such as Chrome or Electron
+- Git
 
 Verify Node.js and npm:
 
@@ -19,13 +20,81 @@ npm --version
 
 ## 2. Get the project
 
+Install Git using one of these commands:
+
+macOS with Homebrew:
+
 ```bash
-git clone <repository-url>
+brew install git
+```
+
+Ubuntu/Debian:
+
+```bash
+sudo apt update
+sudo apt install git
+```
+
+Windows:
+
+Download Git from <https://git-scm.com/download/win>, or install it with
+winget:
+
+```powershell
+winget install --id Git.Git
+```
+
+Verify and configure Git:
+
+```bash
+git --version
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+```
+
+Clone the project:
+
+```bash
+git clone https://github.com/trambak1912/CypressBDD.git
 cd CypressBDD
 ```
 
-Replace `<repository-url>` with the repository URL. If the project is already
-available on your computer, open a terminal in the project directory.
+If GitHub CLI is installed, it can also clone the project:
+
+```bash
+gh repo clone trambak1912/CypressBDD
+cd CypressBDD
+```
+
+## GitHub CLI setup, optional
+
+Install GitHub CLI if it is not already available:
+
+macOS:
+
+```bash
+brew install gh
+```
+
+Ubuntu/Debian:
+
+```bash
+sudo apt update
+sudo apt install gh
+```
+
+Windows:
+
+```powershell
+winget install --id GitHub.cli
+```
+
+Sign in:
+
+```bash
+gh auth login
+gh auth status
+```
 
 ## 3. Install dependencies
 

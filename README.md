@@ -23,16 +23,18 @@ It supports:
 1. [What is this framework?](#what-is-this-framework)
 2. [Tools used](#tools-used)
 3. [Before you start](#before-you-start)
-4. [Install the framework](#install-the-framework)
-5. [Configure an environment](#configure-an-environment)
-6. [Run the tests](#run-the-tests)
-7. [Run tests in Cypress UI](#run-tests-in-cypress-ui)
-8. [Understand the project folders](#understand-the-project-folders)
-9. [Add a test case](#add-a-test-case)
-10. [View test reports](#view-test-reports)
-11. [Check code quality](#check-code-quality)
-12. [Use GitHub Actions](#use-github-actions)
-13. [Common problems](#common-problems)
+4. [Install Git and GitHub CLI](#install-git-and-github-cli)
+5. [Install the framework](#install-the-framework)
+6. [Configure an environment](#configure-an-environment)
+7. [Run the tests](#run-the-tests)
+8. [Run tests in Cypress UI](#run-tests-in-cypress-ui)
+9. [Understand the project folders](#understand-the-project-folders)
+10. [Add a test case](#add-a-test-case)
+11. [View test reports](#view-test-reports)
+12. [Check code quality](#check-code-quality)
+13. [Work with Git and GitHub](#work-with-git-and-github)
+14. [Use GitHub Actions](#use-github-actions)
+15. [Common problems](#common-problems)
 
 ## What is this framework?
 
@@ -82,6 +84,7 @@ Install these tools:
 3. **A supported browser**
    - Chrome or Electron is recommended for the first run.
 4. **Visual Studio Code**, optional but recommended
+5. **Git**, required to clone and update the repository
 
 Open a terminal and confirm the tools are available:
 
@@ -92,6 +95,89 @@ npm --version
 
 Both commands should print a version number.
 
+## Install Git and GitHub CLI
+
+### Install Git
+
+Git is required to download and manage the repository.
+
+macOS:
+
+```bash
+brew install git
+```
+
+If Homebrew is not installed, use the macOS Git installer or install Xcode
+Command Line Tools:
+
+```bash
+xcode-select --install
+```
+
+Ubuntu/Debian Linux:
+
+```bash
+sudo apt update
+sudo apt install git
+```
+
+Windows:
+
+1. Download Git from <https://git-scm.com/download/win>.
+2. Run the installer and keep the default options.
+3. Open **Git Bash** or a new Command Prompt.
+
+Verify Git:
+
+```bash
+git --version
+```
+
+Configure your Git identity once:
+
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+```
+
+Use the same email associated with your GitHub account.
+
+### Optional: Install GitHub CLI
+
+GitHub CLI provides commands for cloning repositories, signing in, creating
+pull requests, and viewing workflows.
+
+macOS:
+
+```bash
+brew install gh
+```
+
+Ubuntu/Debian Linux:
+
+```bash
+sudo apt update
+sudo apt install gh
+```
+
+Windows:
+
+```powershell
+winget install --id GitHub.cli
+```
+
+Sign in to GitHub:
+
+```bash
+gh auth login
+```
+
+Follow the browser or device-login prompts. Verify authentication:
+
+```bash
+gh auth status
+```
+
 ## Install the framework
 
 ### 1. Download or clone the project
@@ -99,11 +185,16 @@ Both commands should print a version number.
 If it is not already on your computer:
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/trambak1912/CypressBDD.git
 cd CypressBDD
 ```
 
-Replace `<repository-url>` with the actual Git repository URL.
+You can also clone with GitHub CLI:
+
+```bash
+gh repo clone trambak1912/CypressBDD
+cd CypressBDD
+```
 
 ### 2. Install project dependencies
 
@@ -463,6 +554,58 @@ npm run lint
 npm run format:check
 ```
 
+## Work with Git and GitHub
+
+Check repository status:
+
+```bash
+git status
+```
+
+Create a branch:
+
+```bash
+git switch -c feature/my-test-change
+```
+
+Review changes:
+
+```bash
+git diff
+```
+
+Stage and commit changes:
+
+```bash
+git add .
+git commit -m "Add Cypress test coverage"
+```
+
+Push a branch:
+
+```bash
+git push -u origin feature/my-test-change
+```
+
+Create a pull request with GitHub CLI:
+
+```bash
+gh pr create --base main --head feature/my-test-change --title "Add Cypress test coverage"
+```
+
+Update the current branch from GitHub:
+
+```bash
+git pull --ff-only origin main
+```
+
+Important:
+
+- Never commit `.env`.
+- Never commit credentials or test secrets.
+- Do not commit `node_modules/` or generated `reports/`.
+- Review `git status` before committing.
+
 ## Use GitHub Actions
 
 The workflows are under [`.github/workflows/`](./.github/workflows/):
@@ -490,6 +633,19 @@ GitHub Repository → Settings → Secrets and variables → Actions
 ```
 
 GitHub Actions also uploads reports and screenshots as workflow artifacts.
+
+When GitHub CLI is installed, common workflow commands include:
+
+```bash
+gh workflow list
+gh workflow view "Cypress BDD Automation"
+gh workflow run "Cypress BDD Automation" --ref main
+gh run list
+gh run watch
+```
+
+Workflow names are case-sensitive. Replace the workflow name if it differs in
+the GitHub Actions tab.
 
 ## Common problems
 

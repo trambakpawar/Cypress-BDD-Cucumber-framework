@@ -65,6 +65,43 @@ UAT_PASSWORD
 Secrets are read by workflows and supplied to Cypress through environment
 variables. Never put secret values into YAML or JSON files.
 
+Secrets can also be created from a terminal with GitHub CLI:
+
+```bash
+gh secret set QA_USERNAME
+gh secret set QA_PASSWORD
+```
+
+GitHub CLI prompts for each secret value. Never pass passwords as visible
+command-line arguments or commit them to the repository.
+
+## Run workflows from GitHub CLI
+
+List workflows:
+
+```bash
+gh workflow list
+```
+
+View a workflow:
+
+```bash
+gh workflow view "Cypress BDD Automation"
+```
+
+Start a workflow:
+
+```bash
+gh workflow run "Cypress BDD Automation" --ref main
+```
+
+Check workflow runs:
+
+```bash
+gh run list
+gh run watch
+```
+
 ## Choose an environment
 
 Local environment:
